@@ -189,12 +189,20 @@ func (a *App) enrichOnePoster(x Item) bool {
 	if id == "" {
 		var e error
 		id, e = tmdbSearchID(x.Kind, x.Name, x.Year)
-		if e != nil || id == "" {
+		if e != nil {
+			log.Printf("tmdb posters: search %q failed: %v", x.Name, e)
+			return false
+		}
+		if id == "" {
 			return false
 		}
 	}
 	p, e := tmdbPosterPath(x.Kind, id, x.Season)
-	if e != nil || p == "" {
+	if e != nil {
+		log.Printf("tmdb posters: %s %s failed: %v", x.Kind, id, e)
+		return false
+	}
+	if p == "" {
 		return false
 	}
 	poster := "https://image.tmdb.org/t/p/w500" + p
