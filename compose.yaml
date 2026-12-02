@@ -22,8 +22,8 @@ services:
     ports: ["${HTTP_PORT:-8097}:8097"]
     environment: &app-env
       TZ: ${TZ:-Asia/Shanghai}
-      DATABASE_URL: ${DATABASE_URL:-}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      DATABASE_URL: ${DATABASE_URL:-postgres://emby:fe12544ffb1c16f0d458c77896ac174d@postgres:5432/emby?sslmode=disable}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fe12544ffb1c16f0d458c77896ac174d}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       PUBLIC_URL: ${PUBLIC_URL:-}
       BOOTSTRAP_API_KEY: ${BOOTSTRAP_API_KEY:-}
@@ -68,7 +68,7 @@ services:
       TZ: ${TZ:-Asia/Shanghai}
       POSTGRES_DB: emby
       POSTGRES_USER: emby
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fe12544ffb1c16f0d458c77896ac174d}
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
@@ -106,7 +106,7 @@ services:
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
-        exec /usr/local/bin/go-emby --prepare-schema
+        SCHEMA_ONLY=1 exec /usr/local/bin/go-emby
     volumes: ["bootstrap:/run/bootstrap:ro"]
     healthcheck: {disable: true}
     security_opt: ["no-new-privileges:true"]
