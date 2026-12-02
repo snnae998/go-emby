@@ -62,17 +62,7 @@ docker compose exec go-emby cat /app/data/initial-admin-password
 
 ## 授权模式
 
-本项目保留授权校验。
-
-默认授权服务地址：
-
-```text
-https://tl.macacaaca.top
-```
-
-当前提供免费模式，`LICENSE_KEY` 可按实际授权方式配置；授权相关配置请参考 [ENV_GUIDE.md](ENV_GUIDE.md)。
-
-主机机器标识会用于授权设备绑定，迁移服务器后可能需要重新授权。
+本 fork（snnae998/go-emby）已移除上游的远程授权校验：授权在本地判定并始终放行，不联网、不绑定机器标识，`LICENSE_KEY` 等授权相关环境变量不再需要。`/license/status` 返回 `{"valid": true, "mode": "local"}`。
 
 ## 交流群
 
