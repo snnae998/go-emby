@@ -737,6 +737,8 @@ func (a *App) admin(w http.ResponseWriter, r *http.Request, u User, p string) {
 		}
 		a.createLibrary(w, b.Name, b.Kind, b.Path, b.Paths)
 
+	case "/admin/tmdb-posters":
+		a.tmdbPostersAPI(w, r)
 	case "/admin/scan-control":
 		a.scanControlAPI(w, r)
 	case "/admin/scan-all":

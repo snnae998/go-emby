@@ -190,7 +190,7 @@ func (a *App) scanLibraryScoped(lib string, incremental, allowEmpty bool, scopes
 		if e != nil {
 			return e
 		}
-		stmt, e = tx.Prepare(`INSERT INTO items(` + cols + `,seen) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(path) DO UPDATE SET parent=excluded.parent,name=COALESCE((SELECT name FROM media_display_names WHERE item=excluded.id),excluded.name),kind=excluded.kind,url=excluded.url,overview=excluded.overview,poster=excluded.poster,year=excluded.year,season=excluded.season,episode=excluded.episode,mtime=excluded.mtime,size=excluded.size,seen=excluded.seen`)
+		stmt, e = tx.Prepare(`INSERT INTO items(` + cols + `,seen) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(path) DO UPDATE SET parent=excluded.parent,name=COALESCE((SELECT name FROM media_display_names WHERE item=excluded.id),excluded.name),kind=excluded.kind,url=excluded.url,overview=excluded.overview,poster=CASE WHEN excluded.poster='' THEN items.poster ELSE excluded.poster END,year=excluded.year,season=excluded.season,episode=excluded.episode,mtime=excluded.mtime,size=excluded.size,seen=excluded.seen`)
 		return e
 	}
 	flush := func() error {
@@ -346,6 +346,9 @@ func (a *App) scanLibraryScoped(lib string, incremental, allowEmpty bool, scopes
 	scanErr = a.commitSnapshot(lib, current, allowEmpty, scopes)
 	if scanErr == nil {
 		scanErr = a.cleanupMedia()
+	}
+	if scanErr == nil {
+		go a.enrichTMDBPosters(lib)
 	}
 
 }

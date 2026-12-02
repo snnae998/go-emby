@@ -201,6 +201,9 @@ func (a *App) imagePath(i, kind string) string {
 				return p
 			}
 		}
+		if strings.HasPrefix(x.Poster, "https://image.tmdb.org/") {
+			return x.Poster
+		}
 		if p := safeImage(x.Poster); p != "" {
 			return p
 		}
