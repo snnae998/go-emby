@@ -58,6 +58,20 @@ func TestTMDBSearchID(t *testing.T) {
 	}
 }
 
+func TestCleanSearchTitle(t *testing.T) {
+	cases := map[string]string{
+		"旁观者 (2025) 4K 高码 SDR 60帧率":   "旁观者",
+		"碟中谍8：最终清算 (2025)":           "碟中谍8：最终清算",
+		"Movie.Name.2024.1080p.WEB-DL": "Movie Name",
+		"罗小黑战记 2":                     "罗小黑战记 2",
+	}
+	for in, want := range cases {
+		if got := cleanSearchTitle(in); got != want {
+			t.Errorf("cleanSearchTitle(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
 func TestTMDBIDFor(t *testing.T) {
 	if got := tmdbIDFor(Item{}, sidecar{TMDB: " 42 "}); got != "42" {
 		t.Fatalf("tmdb field = %q", got)

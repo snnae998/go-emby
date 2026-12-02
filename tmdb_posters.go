@@ -85,36 +85,76 @@ func tmdbPosterPath(kind, tmdbID string, season int) (string, error) {
 	return v.PosterPath, nil
 }
 
+var junkTokens = map[string]bool{
+	"4k": true, "8k": true, "2160p": true, "1080p": true, "720p": true, "480p": true,
+	"web-dl": true, "webrip": true, "bluray": true, "h265": true, "h264": true,
+	"hevc": true, "hdr": true, "sdr": true, "ddp": true, "dts": true, "aac": true,
+	"高码": true, "帧率": true, "国语": true, "中字": true, "字幕": true, "完结": true,
+}
+
+// cleanSearchTitle strips release-group junk from a folder-derived title,
+// e.g. "旁观者 (2025) 4K 高码 SDR 60帧率" -> "旁观者".
+func cleanSearchTitle(title string) string {
+	for _, open := range []string{"(", "（", "[", "【"} {
+		if i := strings.Index(title, open); i > 0 {
+			title = title[:i]
+		}
+	}
+	fields := strings.FieldsFunc(title, func(r rune) bool {
+		return r == ' ' || r == '.' || r == '_' || r == '-'
+	})
+	kept := fields[:0]
+	for _, f := range fields {
+		if junkTokens[strings.ToLower(f)] {
+			continue
+		}
+		if len(f) == 4 && f[0] == '2' && f[1] == '0' {
+			continue // year token
+		}
+		kept = append(kept, f)
+	}
+	if len(kept) == 0 {
+		return strings.TrimSpace(title)
+	}
+	return strings.Join(kept, " ")
+}
+
 func tmdbSearchID(kind, title string, year int) (string, error) {
 	media := "movie"
 	if kind == "Series" || kind == "Season" {
 		media = "tv"
 	}
-	q := url.Values{"query": {title}}
+	clean := cleanSearchTitle(title)
+	attempts := []url.Values{{"query": {clean}}}
 	if year > 0 {
+		q := url.Values{"query": {clean}}
 		if media == "movie" {
 			q.Set("year", strconv.Itoa(year))
 		} else {
 			q.Set("first_air_date_year", strconv.Itoa(year))
 		}
+		attempts = []url.Values{q, {"query": {clean}}}
 	}
-	var v struct {
-		Results []struct {
-			ID         int    `json:"id"`
-			PosterPath string `json:"poster_path"`
-		} `json:"results"`
-	}
-	if e := tmdbGet("/search/"+media, q, &v); e != nil {
-		return "", e
-	}
-	for _, r := range v.Results {
-		if r.PosterPath != "" {
-			return strconv.Itoa(r.ID), nil
+	for _, q := range attempts {
+		var v struct {
+			Results []struct {
+				ID         int    `json:"id"`
+				PosterPath string `json:"poster_path"`
+			} `json:"results"`
+		}
+		if e := tmdbGet("/search/"+media, q, &v); e != nil {
+			return "", e
+		}
+		for _, r := range v.Results {
+			if r.PosterPath != "" {
+				return strconv.Itoa(r.ID), nil
+			}
+		}
+		if len(v.Results) > 0 {
+			return strconv.Itoa(v.Results[0].ID), nil
 		}
 	}
-	if len(v.Results) > 0 {
-		return strconv.Itoa(v.Results[0].ID), nil
-	}
+	log.Printf("tmdb posters: search %q (clean %q) found nothing", title, clean)
 	return "", nil
 }
 
