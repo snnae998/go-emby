@@ -33,6 +33,7 @@ LABEL org.opencontainers.image.title="go-emby" \
       org.opencontainers.image.description="Go STRM media server"
 WORKDIR /app
 COPY --from=build /out/go-emby /app/go-emby
+RUN ln -s /app/go-emby /usr/local/bin/go-emby
 ENV LISTEN=:8097 MEDIA_INFO_ROOT=/app/data FILE_MANAGER_ROOT=/media
 USER 65532:65532
 EXPOSE 8097
