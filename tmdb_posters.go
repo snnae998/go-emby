@@ -88,6 +88,7 @@ func tmdbPosterPath(kind, tmdbID string, season int) (string, error) {
 var junkTokens = map[string]bool{
 	"4k": true, "8k": true, "2160p": true, "1080p": true, "720p": true, "480p": true,
 	"web-dl": true, "webrip": true, "bluray": true, "h265": true, "h264": true,
+	"x265": true, "x264": true, "web": true, "dl": true,
 	"hevc": true, "hdr": true, "sdr": true, "ddp": true, "dts": true, "aac": true,
 	"高码": true, "帧率": true, "国语": true, "中字": true, "字幕": true, "完结": true,
 }
@@ -101,7 +102,7 @@ func cleanSearchTitle(title string) string {
 		}
 	}
 	fields := strings.FieldsFunc(title, func(r rune) bool {
-		return r == ' ' || r == '.' || r == '_' || r == '-'
+		return r == ' ' || r == '.' || r == '_'
 	})
 	kept := fields[:0]
 	for _, f := range fields {
